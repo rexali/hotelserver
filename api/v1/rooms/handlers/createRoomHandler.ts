@@ -23,16 +23,15 @@ export function createRoomHandler(req: Request, res: Response, next: NextFunctio
             const photos = filenames;
             const { _csrf, amenities, ...newData } = req.body;
             const _amenities = amenities.split(',').map((item: any) => item.replace(/'/g, ''));
-            console.log(_amenities);
             const roomService = new RoomService({ ...newData, photos, amenities: _amenities });
             const room = await roomService.createRoom();
             if (room !== null) {
                 res.status(200).json({ status: "success", data: { room }, message: "Room created" })
             } else {
-                res.status(200).json({ status: "success", data: null, message: "No room created" })
+                res.status(400).json({ status: "fail", data: null, message: "No room created" })
             }
         } catch (error) {
-            res.status(500).json({ status: "failure", data: null, message: "Error: " + error })
+            res.status(500).json({ status: "fail", data: null, message: "Error: " + error })
         }
     });
 

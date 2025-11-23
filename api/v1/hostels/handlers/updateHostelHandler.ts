@@ -19,16 +19,24 @@ export async function updateHostelHandler(req: Request, res: Response, next: Nex
         try {
             let photo, document;
             if (req.files?.length) {  // loop thru the file and add
-                photo = filterFilesByName(req.files, 'photo');
-                document = filterFilesByName(req.files, 'document');
-                // if (req.files?.length==1) {
-                //     req.files.map((file:any)=>file.name==='photo')
-                // }
+                if (filterFilesByName(req.files, 'photo').length) {
+                    photo = filterFilesByName(req.files, 'photo')[0];
+                } else {
+                    let hostel = await Hostel.findByPk(req.body?.hostelId);
+                    photo = hostel?.photo;
+                }
+                if (filterFilesByName(req.files, 'document').length) {
+                    document = filterFilesByName(req.files, 'document')[0];
+                } else {
+                    let hostel = await Hostel.findByPk(req.body?.hostelId);
+                    document = hostel?.document;
+                }
             } else {
                 let hostel = await Hostel.findByPk(req.body?.hostelId);
                 photo = hostel?.photo;
                 document = hostel?.document;
             }
+
             const data = {
                 ...req.body,
                 photo,
@@ -38,9 +46,9 @@ export async function updateHostelHandler(req: Request, res: Response, next: Nex
             const hotelService = new HostelService(id, data);
             const [affectedCount] = await hotelService.updateHostel() as [affectedCount: number];
             if (affectedCount === 1) {
-                res.status(200).json({ status: "success", data: { affectedCount }, message: "Hostel updated" })
+                res.status(200).json({ status: "success", data: { affectedCount }, message: "Hotel updated" })
             } else {
-                res.status(400).json({ status: "fail", data: null, message: "Hostel not updated" })
+                res.status(400).json({ status: "fail", data: null, message: "Hotel update failed" })
             }
 
         } catch (error: any) {

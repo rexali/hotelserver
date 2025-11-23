@@ -42,6 +42,8 @@ const config = {
         search: '/search',
         paystack_transaction_url: "/api/v1/get_transaction_url",
         paystack_verify_transaction: "/api/v1/verify_transaction",
+        paystack_verify_wc_webhook: "/api/v1/webhook",
+
     },
 }
 

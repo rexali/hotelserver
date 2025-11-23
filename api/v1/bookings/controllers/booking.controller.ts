@@ -8,7 +8,7 @@ import BookingType from "../types/types";
 
 export class BookingService {
 
-    private data: BookingType;
+    private data: any;
 
     constructor(data: BookingType) {
         this.data = data;
@@ -24,9 +24,9 @@ export class BookingService {
         }
     };
 
-    async updateBooking() {
+   async updateBooking(id:number) {
         try {
-            return await Booking.update({ ...this.data }, { where: { id: this.data.id } })
+            return await Booking.update({...this.data }, { where: { id } })
         } catch (error) {
             console.warn(error);
         }
@@ -34,7 +34,7 @@ export class BookingService {
 
     static async removeBooking(id: number) {
         try {
-            return await Booking.destroy({ where: { id: id } })
+            return await Booking.destroy({ where: {id } })
         } catch (error) {
             console.warn(error);
         }
@@ -110,7 +110,7 @@ export class BookingService {
                     include: [
                         {
                             model: Hostel,
-                            required: false,
+                            required: true,
                             where: {
                                 UserId: userId
                             },
@@ -118,9 +118,6 @@ export class BookingService {
                                 {
                                     model: User,
                                     attributes: ["id", "username"],
-                                    where: {
-                                        id: userId
-                                    },
 
                                 }
                             ]
@@ -138,7 +135,7 @@ export class BookingService {
 
     static async getBooking(id: number) {
         try {
-            return await Booking.findOne({ where: { id: id } })
+            return await Booking.findOne({ where: { id } })
         } catch (error) {
             console.warn(error);
         }
@@ -146,7 +143,7 @@ export class BookingService {
 
     static async cancelBooking(id: number) {
         try {
-            return await Booking.update({ status: "canceled" }, { where: { id: id } })
+            return await Booking.update({ status: "canceled" }, { where: { id } })
         } catch (error) {
             console.warn(error);
         }

@@ -23,6 +23,7 @@ export async function updateRoomHandler(req: Request, res: Response, next: NextF
             let photos, filenames;
             if (files?.length) {
                 filenames = getFilesNames(files);
+                photos = filenames;
             } else {
                 let room = await Room.findByPk(id);
                 photos = room?.photos;
@@ -32,12 +33,12 @@ export async function updateRoomHandler(req: Request, res: Response, next: NextF
             const roomService = new RoomService({ ...newData, photos, amenities: _amenities, id });
             const [affectedCount] = await roomService.editRoom() as [affectedCount: number];
             if (affectedCount === 1) {
-                res.status(200).json({ status: "success", data: { affectedCount }, message: "Room updated" })
+                res.status(201).json({ status: "success", data: { affectedCount }, message: "Room updated" })
             } else {
-                res.status(200).json({ status: "success", data: null, message: "No room updated" })
+                res.status(400).json({ status: "fail", data: null, message: "No room updated" })
             }
         } catch (error: any) {
-            res.status(500).json({ status: "failure", data: null, message: "Error: " + error.message })
+            res.status(500).json({ status: "fail", data: null, message: "Error: " + error.message })
         }
     });
 

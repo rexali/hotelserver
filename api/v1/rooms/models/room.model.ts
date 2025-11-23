@@ -10,7 +10,6 @@ import { sequelize } from "../../../../config";
 import Booking from "../../bookings/models/booking.model";
 import Review from "../../reviews/model/review.model";
 
-
 class Room extends Model<InferAttributes<Room>, InferCreationAttributes<Room>> {
     declare id?: CreationOptional<number>;
     declare name: string;

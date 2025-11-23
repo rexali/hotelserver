@@ -1,6 +1,6 @@
 
 export function filterFilesByName(files: any, filename: string) {
-    let results: any = [];
+    let results: Array<any> = [];
     files.forEach((file: any) => {
         if (file.fieldname === filename) {
             results.push(file.filename)
@@ -8,5 +8,5 @@ export function filterFilesByName(files: any, filename: string) {
 
     });
 
-    return results[0];
+    return results;
 }

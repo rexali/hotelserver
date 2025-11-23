@@ -7,7 +7,7 @@ import cookieParser from "cookie-parser";
 import session from "express-session";
 import csrf from "csurf";
 import cors from "cors";
-import { authenticated, requireAuthentication, auth, logOut, getCsrfToken } from "./middleware/utilities";
+import { authenticated} from "./middleware/utilities";
 import flash from "connect-flash";
 import { config, sequelize } from "./config";
 import authRouter from "./api/v1/auth/routes/user.routes";
@@ -25,6 +25,7 @@ import reviewRouter from "./api/v1/reviews/routes/review.routes";
 import { searchRoomsHandler } from "./api/v1/rooms/handlers/searchRoomsHandler";
 import { getTransactionUrl } from "./api/v1/payments/paystack/getTransactionURL";
 import { verifyTransaction } from "./api/v1/payments/paystack/verifyTransaction";
+import { getWebhookData } from "./api/v1/payments/paystack/getWebhookData";
 
 declare module 'express-session' {
   interface SessionData {
@@ -83,27 +84,33 @@ app.use(function (req: Request, res: Response, next: NextFunction) {
   next();
 });
 
-// test connection and synchronise to database
-((async () => {
-  sequelize.authenticate().then(() => {
-    console.log("connected with database successfully");
-  }).catch((error: any) => {
-    console.error("Unable to connect with database: " + error);
-  });
+if (process.env.NODE_ENV = 'development') {
+  ((async () => {
 
-  // sequelize.sync({ force: false }).then(() => {
-  //   console.log("database synced successfully");
-  // }).catch((error: any) => {
-  //   console.error("Unable to sync with database: " + error);
-  // })
+    // test connection and synchronise to database
+    sequelize.authenticate().then(() => {
+      console.log("connected with database successfully");
+    }).catch((error: any) => {
+      console.error("Unable to connect with database: " + error);
+    });
 
-  sequelize.sync({ alter: true }).then(() => {
-    console.log("database synced successfully");
-  }).catch((error: any) => {
-    console.error("Unable to sync with database: " + error);
-  })
+    //  drop tables
 
-}))();
+    // sequelize.sync({ force: true }).then(() => {
+    //   console.log("database synced successfully");
+    // }).catch((error: any) => {
+    //   console.error("Unable to sync with database: " + error);
+    // })
+
+    // alter tables
+    sequelize.sync({ alter: true }).then(() => {
+      console.log("database synced successfully");
+    }).catch((error: any) => {
+      console.error("Unable to sync with database: " + error);
+    })
+
+  }))();
+}
 
 // authentication route
 app.use(config.routes.auth, authRouter);
@@ -128,62 +135,21 @@ app.use(config.routes.reviews, reviewRouter);
 // search routes
 app.use(config.routes.search, searchRoomsHandler);
 // server home
-app.get(config.routes.home, (req: Request, res: Response) => { res.send('Welcome to Hostel Booking App Server') });
+app.get(config.routes.home, (req: Request, res: Response) => {
+   res.send('Welcome to Hotel Booking Application Server')
+});
 // check health route
 app.use(config.routes.healthz, (req: Request, res: Response) => { res.send("I am healthy") });
 // get csrf token route
-app.get(config.routes.csrf, (req: Request, res: Response) => {
-  // let XSRF_TOKEN = req.csrfToken();
-  // res.cookie('_csrf', XSRF_TOKEN);
-  console.log(app.locals.token, 1);
-
-  res.json({ status: 'success', message: 'token generated', data: { _csrf: req.csrfToken() } });
-});
-// for Express of typical SPA
-// app.all("*", function name(req, res) {
+// app.get(config.routes.csrf, (req: Request, res: Response) => {
 //   let XSRF_TOKEN = req.csrfToken();
-//   res.cookie('XSRF-TOKEN', XSRF_TOKEN);
-//   res.render("index")
-// })
-
+//   res.cookie('_csrf', XSRF_TOKEN);
+//   res.json({ status: 'success', message: 'token generated', data: { _csrf: XSRF_TOKEN } });
+// });
 // paystack routes
 app.use(config.routes.paystack_transaction_url, getTransactionUrl);
 app.use(config.routes.paystack_verify_transaction, verifyTransaction);
-
-// app.get(config.routes.home, (req: Request, res: Response) => {
-//   // res.cookie
-// res.clearCookie('token');
-//   res.render('index', {
-//     title: 'Index',
-//     cookie: JSON.stringify(req.cookies),
-//     session: JSON.stringify(req.session),
-//     signedCookie: JSON.stringify(req.signedCookies)
-//   });
-// });
-
-app.get(config.routes.login, (req: Request, res: Response) => {
-  res.render('login', { title: 'Login', message: req.flash('error') });
-});
-
-app.post(config.routes.login, (req: Request, res: Response) => {
-  var isAuth = auth(req.body.username, req.body.password, req.session as any);
-  if (isAuth) {
-    res.redirect(config.routes.chat);
-  } else {
-    req.flash('error', 'Wrong Username or Password');
-    res.redirect(config.routes.login);
-  }
-}
-);
-
-app.get(config.routes.chat, [requireAuthentication], (req: Request, res: Response) => {
-  res.render('chat', { title: 'Chat' });
-});
-
-app.get(config.routes.logout, (req: Request, res: Response) => {
-  logOut(req.session);
-  res.redirect(config.routes.home);
-});
+app.use(config.routes.paystack_verify_wc_webhook, getWebhookData);
 
 app.use(errorHandler);
 

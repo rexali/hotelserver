@@ -16,25 +16,40 @@ export function createHostelHandler(req: Request, res: Response, next: NextFunct
         };
         // Everything went fine, send the file name and other fields to database
         try {
+            let photo, document;
+
             if (req.files?.length) {  // loop thru the file and add
                 // const data = req.body as HotelType;
-                let photo = filterFilesByName(req.files, 'photo');
-                let document =filterFilesByName(req.files, 'document');
-                const data = {
-                    ...req.body,
-                    photo: photo,
-                    document: document
-                }
-                const hotelService = new HostelService(data?.id, data);
-                const hotel = await hotelService.createHostel();
-                if (hotel !== null) {
-                    res.status(200).json({ status: "success", data: { hotel }, message: "Hostel created" })
+                if (filterFilesByName(req.files, 'photo').length) {
+                    photo = filterFilesByName(req.files, 'photo')[0];
                 } else {
-                    res.status(400).json({ status: "fail", data: null, message: "No hostel created" })
+                    photo = '';
                 }
+                if (filterFilesByName(req.files, 'document').length) {
+                    document = filterFilesByName(req.files, 'document')[0];
+                } else {
+                    document = ''
+                }
+
             } else {
-                console.log(req.files);
+                console.log('No file(s)');
             }
+
+            const data = {
+                ...req.body,
+                photo: photo,
+                document: document
+            }
+
+            const hotelService = new HostelService(data?.id, data);
+            const hotel = await hotelService.createHostel();
+            if (hotel !== null) {
+                res.status(201).json({ status: "success", data: { hotel }, message: "Hotel created" })
+            } else {
+                res.status(400).json({ status: "fail", data: null, message: "No hotel created" })
+            }
+
+
         } catch (error) {
             res.status(500).json({ status: "fail", data: null, message: "Error: " + error })
         }

@@ -11,8 +11,8 @@ import { sequelize } from "../../../../config";
 
 class Booking extends Model<InferAttributes<Booking>, InferCreationAttributes<Booking>> {
     declare id: CreationOptional<number>;
-    // declare checkIn: Date;
-    // declare checkOut: Date;
+    declare checkIn: Date;
+    declare checkOut: Date;
     declare totalPrice: number;
     declare status: string;  // confirmed
     declare paymentStatus: string; // paid
@@ -28,13 +28,13 @@ Booking.init({
         primaryKey: true,
         autoIncrement: true
     },
-    // checkIn: {
-    //     type: DataTypes.DATE,
-    //     defaultValue: DataTypes.NOW
-    // },
-    // checkOut: {
-    //     type: DataTypes.DATE
-    // }
+    checkIn: {
+        type: DataTypes.DATE,
+        // defaultValue: DataTypes.NOW
+    },
+    checkOut: {
+        type: DataTypes.DATE
+    },
     totalPrice: {
         type: DataTypes.INTEGER,
         defaultValue: 0

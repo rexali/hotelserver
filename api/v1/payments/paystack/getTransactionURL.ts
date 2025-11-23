@@ -15,7 +15,6 @@ export const getTransactionUrl = async (req:Request, res:Response) => {
                 'Authorization': 'Bearer ' + process.env.PAYSTACK_SECRET_KEY,
             }
         });
-        console.log(data);
         
         res.status(200).json({status:"success", data: data.data, message:"Transaction url created"})
     } catch (error:any) {
